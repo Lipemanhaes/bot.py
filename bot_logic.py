@@ -1,22 +1,53 @@
-import random
 
-def gen_pass(pass_length):
-    elements = "+-/*!&$#?=@<>"
-    password = ""
+import discord
+import os
+from bot_logic import gen_pass, gen_emoji, virar_moeda
 
-    for i in range(pass_length):
-        password += random.choice(elements)
+intents = discord.Intents.default()
+intents.message_content = True
 
-    return password
+client = discord.Client(intents=intents)
 
-def gen_emoji():
-    emoji = ["😀", "😂", "😍", "🥳"]
-    return random.choice(emoji)
 
-def virar_moeda():
-    virar = random.randint(0, 1)
+@client.event
+async def on_ready():
+    print(f'Fizemos login como {client.user}')
 
-    if virar == 0:
-        return "cara"
-    else:
-        return "coroa"
+
+@client.event
+async def on_message(message):
+    if message.author == client.user:
+        return
+
+    if message.content.startswith('$hello'):
+        await message.channel.send("Hello!")
+
+    elif message.content.startswith('$bye'):
+        await message.channel.send("👋")
+
+    elif message.content.startswith('$emoji'):
+        await message.channel.send(gen_emoji())
+
+    elif message.content.startswith('$moeda'):
+        await message.channel.send(virar_moeda())
+
+    elif message.content.startswith('$senha'):
+        await message.channel.send(gen_pass(10))
+
+    elif message.content.startswith('$ajuda'):
+        mensagem = """
+📚 CENTRAL DE AJUDA DO BOT
+
+$hello - Cumprimenta o usuário.
+$bye - Envia uma despedida.
+$emoji - Gera um emoji aleatório.
+$moeda - Joga cara ou coroa.
+$senha - Gera uma senha aleatória.
+$ajuda - Mostra todos os comandos.
+
+Digite um comando para começar!
+"""
+        await message.channel.send(mensagem)
+
+
+client.run(os.getenv("DISCORD_TOKEN"))
